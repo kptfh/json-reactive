@@ -1,13 +1,12 @@
 package reactivejson;
 
 
-import com.fasterxml.jackson.core.async_.JsonFactory;
-import com.fasterxml.jackson.databind.ObjectReader;
 import io.reactivex.Flowable;
 import io.reactivex.Single;
 import org.reactivestreams.Publisher;
+import tools.jackson.core.json.JsonFactory;
+import tools.jackson.databind.ObjectReader;
 
-import java.io.IOException;
 import java.nio.ByteBuffer;
 
 public class Rx2ObjectReader {
@@ -19,45 +18,22 @@ public class Rx2ObjectReader {
 	}
 
 	public <T> Flowable<T> readElements(Publisher<ByteBuffer> input, ObjectReader objectReader) {
-		try {
-			NonBlockingObjectReader nonBlockingObjectReader = new NonBlockingObjectReader(
-					jsonFactory, true, objectReader);
+		NonBlockingObjectReader nonBlockingObjectReader = new NonBlockingObjectReader(
+				jsonFactory, true, objectReader);
 
-			return readImpl(input, nonBlockingObjectReader);
-		}
-		catch (IOException ex) {
-			return Flowable.error(ex);
-		}
+		return readImpl(input, nonBlockingObjectReader);
 	}
 
 	public <T> Single<T> read(Publisher<ByteBuffer> input, ObjectReader objectReader) {
-		try {
-			NonBlockingObjectReader nonBlockingObjectReader = new NonBlockingObjectReader(
-					jsonFactory, false, objectReader);
+		NonBlockingObjectReader nonBlockingObjectReader = new NonBlockingObjectReader(
+				jsonFactory, false, objectReader);
 
-			return this.<T>readImpl(input, nonBlockingObjectReader).firstOrError();
-		}
-		catch (IOException ex) {
-			return Single.error(ex);
-		}
+		return this.<T>readImpl(input, nonBlockingObjectReader).firstOrError();
 	}
 
 	private <T> Flowable<T> readImpl(Publisher<ByteBuffer> input, NonBlockingObjectReader reader) {
-		return Flowable.fromPublisher(input).flatMap(
-				byteBuffer -> {
-					try {
-						return Flowable.fromIterable(reader.readObjects(byteBuffer));
-					} catch (IOException e) {
-						return Flowable.error(e);
-					}
-				},
-				Flowable::error,
-				() -> {
-					try {
-						return Flowable.fromIterable(reader.endOfInput());
-					} catch (IOException e) {
-						return Flowable.error(e);
-					}
-				});
+		return Flowable.fromPublisher(input)
+				.concatMap(byteBuffer -> Flowable.fromIterable(reader.<T>readObjects(byteBuffer)))
+				.concatWith(Flowable.defer(() -> Flowable.fromIterable(reader.<T>endOfInput())));
 	}
 }

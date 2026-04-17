@@ -9,7 +9,7 @@ public class TestEntity {
 	private final String name;
 
 	@JsonCreator
-	public TestEntity(@JsonProperty("id") int id, @JsonProperty("name")String name) {
+	public TestEntity(@JsonProperty("id") int id, @JsonProperty("name") String name) {
 		this.id = id;
 		this.name = name;
 	}
@@ -23,7 +23,7 @@ public class TestEntity {
 	}
 
 	@Override
-	public boolean equals(Object obj){
+	public boolean equals(Object obj) {
 		return obj instanceof TestEntity
 				&& ((TestEntity) obj).id == id
 				&& ((TestEntity) obj).name.equals(name);

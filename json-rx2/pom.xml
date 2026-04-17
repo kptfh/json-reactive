@@ -29,10 +29,6 @@
     <packaging>jar</packaging>
     <name>Rx2 Json Object Mapper</name>
 
-    <properties>
-        <main.basedir>${project.basedir}/..</main.basedir>
-    </properties>
-
     <dependencies>
 
         <dependency>
@@ -53,8 +49,8 @@
         <!-- Tests -->
 
         <dependency>
-            <groupId>junit</groupId>
-            <artifactId>junit</artifactId>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
 
@@ -66,7 +62,7 @@
 
         <dependency>
             <groupId>org.apache.logging.log4j</groupId>
-            <artifactId>log4j-slf4j-impl</artifactId>
+            <artifactId>log4j-slf4j2-impl</artifactId>
             <scope>test</scope>
         </dependency>
 
